@@ -1,0 +1,50 @@
+const dino = document.getElementById("dino");
+const cactus = document.getElementById("cactus");
+
+let isJumping = false;
+
+// Jump when space is pressed
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !isJumping) {
+    jump();
+  }
+});
+
+function jump() {
+  isJumping = true;
+  let position = 0;
+
+  // Jump up
+  const upInterval = setInterval(() => {
+    if (position >= 120) {
+      clearInterval(upInterval);
+
+      // Fall down
+      const downInterval = setInterval(() => {
+        if (position <= 0) {
+          clearInterval(downInterval);
+          isJumping = false;
+        }
+        position -= 5;
+        dino.style.bottom = position + "px";
+      }, 20);
+    }
+    position += 5;
+    dino.style.bottom = position + "px";
+  }, 20);
+}
+
+// Collision detection
+const checkCollision = setInterval(() => {
+  const dinoBottom = parseInt(
+    window.getComputedStyle(dino).getPropertyValue("bottom")
+  );
+  const cactusLeft = parseInt(
+    window.getComputedStyle(cactus).getPropertyValue("left")
+  );
+
+  if (cactusLeft < 90 && cactusLeft > 40 && dinoBottom < 40) {
+    alert("Game Over!");
+    location.reload();
+  }
+}, 10);

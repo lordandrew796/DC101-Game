@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dino Jump Clone</title>
+
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #f7f7f7;
+        font-family: Arial, sans-serif;
+    }
+
+    .game {
+        width: 600px;
+        height: 200px;
+        border-bottom: 3px solid #333;
+        position: relative;
+        overflow: hidden;
+        background: white;
+    }
+
+    .dino {
+        width: 40px;
+        height: 40px;
+        background: #333;
+        position: absolute;
+        bottom: 0;
+        left: 50px;
+    }
+
+    .cactus {
+        width: 20px;
+        height: 40px;
+        background: green;
+        position: absolute;
+        bottom: 0;
+        right: -20px;
+        animation: moveCactus 1.8s linear infinite;
+    }
+
+    @keyframes moveCactus {
+        0% {
+            right: -20px;
+        }
+        100% {
+            right: 600px;
+        }
+    }
+
+    .score {
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        font-size: 18px;
+    }
+
+    .game-over {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 24px;
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="game">
+    <div class="score">Score: <span id="score">0</span></div>
+    <div class="dino" id="dino"></div>
+    <div class="cactus" id="cactus"></div>
+    <div class="game-over" id="gameOver">Game Over<br>Refresh to Restart</div>
+</div>
+
+<script>
+    const dino = document.getElementById("dino");
+    const cactus = document.getElementById("cactus");
+    const scoreEl = document.getElementById("score");
+    const gameOverText = document.getElementById("gameOver");
+
+    let isJumping = false;
+    let gravity = 0.9;
+    let position = 0;
+    let score = 0;
+    let gameOver = false;
+
+    function jump() {
+        if (isJumping) return;
+        isJumping = true;
+
+        let upInterval = setInterval(() => {
+            if (position >= 120) {
+                clearInterval(upInterval);
+
+                let downInterval = setInterval(() => {
+                    if (position <= 0) {
+                        clearInterval(downInterval);
+                        isJumping = false;
+                    }
+                    position -= 5;
+                    position *= gravity;
+                    dino.style.bottom = position + "px";
+                }, 20);
+            }
+
+            position += 20;
+            position *= gravity;
+            dino.style.bottom = position + "px";
+        }, 20);
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+            jump();
+        }
+    });
+
+    function detectCollision() {
+        let dinoRect = dino.getBoundingClientRect();
+        let cactusRect = cactus.getBoundingClientRect();
+
+        if (
+            dinoRect.right > cactusRect.left &&
+            dinoRect.left < cactusRect.right &&
+            dinoRect.bottom > cactusRect.top
+        ) {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        gameOver = true;
+        cactus.style.animation = "none";
+        gameOverText.style.display = "block";
+        clearInterval(gameLoop);
+    }
+
+    const gameLoop = setInterval(() => {
+        if (!gameOver) {
+            score++;
+            scoreEl.textContent = score;
+            detectCollision();
+        }
+    }, 100);
+</script>
+
+</body>
+</html>
